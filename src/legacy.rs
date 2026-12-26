@@ -1,5 +1,6 @@
 use std::{
     env, io,
+    path::PathBuf,
     sync::Arc,
     time::{Duration, Instant},
 };
@@ -16,12 +17,13 @@ use super::{CLIENT_INFO, DSID, USER_AGENT, decode};
 const LOOKUP: &str = "https://gsa.apple.com/grandslam/GsService2/lookup";
 
 pub struct Server {
+    directory: PathBuf,
     device: Option<Arc<LegacyDevice>>,
     retry_at: Option<Instant>,
 }
 
 impl Server {
-    pub fn new() -> io::Result<Self> {
+    pub fn new(directory: PathBuf) -> io::Result<Self> {
         let device = match env::var("ANISETTE_V1_STATE") {
             Ok(raw) => Some(Arc::new(LegacyDevice::import(&raw)?)),
             Err(env::VarError::NotPresent) => None,
@@ -33,6 +35,7 @@ impl Server {
             }
         };
         Ok(Self {
+            directory,
             device,
             retry_at: None,
         })
@@ -47,8 +50,7 @@ impl Server {
             return Err(None);
         }
         self.retry_at = Some(Instant::now() + Duration::from_secs(60));
-        let directory = env::var_os("ANISETTE_DATA_DIR").unwrap_or_else(|| ".anisette".into());
-        let adi = PersistentADI::open(directory)
+        let adi = PersistentADI::open(&self.directory)
             .map_err(|_| Some("cannot open private state directory"))?;
         let id = adi.client_uuid().into_bytes();
         let device = Arc::new(LegacyDevice::new(id, Box::new(adi)));

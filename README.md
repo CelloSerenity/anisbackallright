@@ -9,6 +9,7 @@ Choose the executable for the host CPU. ARM here means 64-bit ARM (AArch64). On 
 | Host | Start command |
 | --- | --- |
 | Apple silicon Mac | `./anisette-macos-arm64` |
+| Intel Mac (x86-64) | `./anisette-macos-x86_64` |
 | Linux ARM64 | `./anisette-linux-arm64` |
 | Linux x86-64 | `./anisette-linux-x86_64` |
 | Windows ARM64 | `.\anisette-windows-arm64.exe` |
@@ -20,12 +21,30 @@ If a download lost its executable bit, run `chmod +x` with the filename on macOS
 
 Every platform serves the same fixed [iloader](https://github.com/nab138/iloader/blob/08e70ac62884192c762ca3c930ca48624575b71f/src-tauri/src/account.rs) and [isideload](https://github.com/nab138/isideload/blob/7be689364efb775ac95dc2cc742a96b6e8acaee1/isideload/src/anisette/remote_v3/mod.rs) profile. The model, OS version, build and user agent are public constants. The server and Docker launcher skip host detection and ignore Mac profile environment variables. Existing commands with `--fallback` still work.
 
+## iPhone and iPad (experimental)
+
+The iOS build is a static library for an app. It runs on the device at `http://127.0.0.1:6969`. The [SwiftUI example](ios/AnisetteApp.swift) starts it on demand and stops it when the app enters the background. This suits an embedded client or foreground testing. For iLoader on another device or continuous hosting, use a desktop or Linux server.
+
+1. On a Mac with Xcode and rustup, run `sh ios/build.sh` to create `target/Anisette.xcframework`. Alternatively unpack `anisette-ios-arm64.zip` for the prebuilt framework and Swift file.
+2. Create an iOS SwiftUI app in Xcode targeting iOS 16 or later. Replace the template app entry point with `AnisetteApp.swift`. Add `Anisette.xcframework` to the app target under **Frameworks, Libraries, and Embedded Content** and choose **Do Not Embed** because it is static.
+3. Select an ARM64 device or Apple silicon simulator. For a physical device select your signing team. Run the app, tap **Start server** and inspect `http://127.0.0.1:6969/v3/client_info` from the host app while it is active.
+
+The server uses the app's private Application Support directory. The iOS build uses the platform TLS stack. The [C header](ios/Headers/Anisette.h) exposes start and stop functions for integration into an existing app. A successful start returns an opaque handle. Stop that handle exactly once.
+
 ## Build from source
 
 Use stable Rust and Cargo. On Windows install the Windows build tools for your architecture.
 
 ```sh
 cargo run --release --locked
+```
+
+To build for an Intel Mac from Apple silicon with rustup and the macOS SDK:
+
+```sh
+rustup target add x86_64-apple-darwin
+cargo build --release --locked --target x86_64-apple-darwin
+cp target/x86_64-apple-darwin/release/anisbackallright anisette-macos-x86_64
 ```
 
 The [vendor](vendor) directory includes both ADI crates. Native and Docker builds use these local sources directly. A fresh build still downloads ordinary Cargo dependencies and any missing toolchain components.
