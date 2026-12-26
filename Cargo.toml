@@ -1,0 +1,16 @@
+[package]
+name = "anisbackallright"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+adi = { path = "vendor/adi" }
+mac-adi-for-everywhere = { path = "vendor/mac-adi-for-everywhere", features = ["store"] }
+axum = { version = "0.8", features = ["ws"] }
+base64 = "0.22"
+plist = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+serde_json = "1"
+sha2 = "0.10"
+time = { version = "0.3", features = ["formatting"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }

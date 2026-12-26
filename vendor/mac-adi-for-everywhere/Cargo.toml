@@ -1,0 +1,22 @@
+[package]
+name = "mac-adi-for-everywhere"
+license = "MPL-2.0"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Experimental pure Rust implementation of the ADIProxy trait"
+
+[features]
+default = []
+store = ["dep:tempfile"]
+
+[dependencies]
+adi = { path = "../adi" }
+aes = { version = "=0.9.1", features = ["hazmat"] }
+cbc = "=0.2.1"
+md-5 = "=0.10.6"
+sha1 = "=0.11.0"
+sha2 = "0.10"
+getrandom = "0.4"
+thiserror = "2"
+tempfile = { version = "3.27", optional = true }

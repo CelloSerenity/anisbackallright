@@ -1,0 +1,9 @@
+/target/
+/.deps/
+/.cargo-home/
+/anisette-macos-arm64
+/anisette-linux-arm64
+/anisette-linux-x86_64
+/anisette-windows-*.exe
+/anisette-linux-*.tar
+/.anisette/

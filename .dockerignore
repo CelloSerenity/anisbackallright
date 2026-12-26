@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!vendor/
+!vendor/**
+!Cargo.toml
+!Cargo.lock
+!src/
+!src/**
